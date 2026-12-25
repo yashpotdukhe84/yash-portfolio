@@ -15,11 +15,11 @@ Visit http://localhost:8000.
 | Project | Demo |
 | --- | --- |
 | Classic Business Models | [Interactive product-management preview](demos/index.html?project=classic) |
-| Pocket | [Hosted expense-tracker application](https://pocket-yash-expenses.onrender.com/) |
+| Pocket | [Interactive expense-tracker preview](demos/index.html?project=pocket) · [Original hosted app](https://pocket-yash-expenses.onrender.com/) |
 | SAFEVOICE | [Interactive sample-signal preview](demos/index.html?project=safevoice) |
 | NeuroMart | [Interactive sample storefront](demos/index.html?project=neuromart) |
 
-The three previews are independent, browser-based demos with temporary sample data; they are not deployments of the original backends or mobile app. The SAFEVOICE preview does not record audio, request permissions, or send alerts. NeuroMart's preview does not implement real payments or ordering.
+The four previews are independent, browser-based demos with temporary sample data; they are not deployments of the original backends or mobile app. Pocket’s hosted app may be temporarily unavailable; its standalone preview works independently. The SAFEVOICE preview does not record audio, request permissions, or send alerts. NeuroMart's preview does not implement real payments or ordering.
 
 ## Portfolio assistant
 

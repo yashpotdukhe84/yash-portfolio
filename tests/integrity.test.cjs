@@ -24,7 +24,7 @@ test('exactly the four requested project cards have a source and working demo ro
   for (const [, tags, card] of cards) {
     for (const tag of tags.split(' ')) assert.ok(categories.has(tag), tag);
     assert.match(card, /href="https:\/\/github\.com\/yashpotdukhe84\//);
-    assert.match(card, /href="(?:demos\/index\.html\?project=(classic|safevoice|neuromart)|https:\/\/pocket-yash-expenses\.onrender\.com\/)"[^>]*>Live demo/);
+    assert.match(card, /href="(?:demos\/index\.html\?project=(classic|pocket|safevoice|neuromart)|https:\/\/pocket-yash-expenses\.onrender\.com\/)"[^>]*>Live demo/);
   }
 });
 test('external new tabs on both pages are isolated', () => {

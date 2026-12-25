@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const {answer,projects}=require('../assistant.js');
-const {searchItems,cartTotal,inventory,catalog}=require('../demos/demo.js');
+const {searchItems,cartTotal,inventory,catalog,expenseTotal}=require('../demos/demo.js');
 test('assistant knows only the four public portfolio projects',()=>{
   assert.equal(projects.length,4);
   assert.deepEqual(projects.map(p=>p.id),['classic','pocket','safevoice','neuromart']);
@@ -12,8 +12,8 @@ test('assistant knows only the four public portfolio projects',()=>{
 });
 test('assistant supplies all demo links and differentiates preview from hosted app',()=>{
   const reply=answer('Show live demos');
-  assert.equal(reply.links.length,4);
-  assert.equal(reply.links.filter(l=>l.href.startsWith('demos/')).length,3);
+  assert.equal(reply.links.length,5);
+  assert.equal(reply.links.filter(l=>l.href.startsWith('demos/')).length,4);
   assert.ok(reply.links.some(l=>l.href==='https://pocket-yash-expenses.onrender.com/'));
   assert.match(reply.text,/not full backend deployments/);
 });
@@ -37,4 +37,11 @@ test('sample product demos implement search, category filtering and cart totals'
   assert.equal(searchItems(catalog,'missing').length,0);
   assert.equal(cartTotal({1:2,2:1}),4297);
   assert.equal(cartTotal({}),0);
+});
+
+test('Pocket sample expense totals aggregate and filter by category',()=>{
+ const items=[{category:'Food',amount:120},{category:'Travel',amount:80},{category:'Food',amount:30}];
+ assert.equal(expenseTotal(items),230);
+ assert.equal(expenseTotal(items,'Food'),150);
+ assert.equal(expenseTotal(items,'Travel'),80);
 });

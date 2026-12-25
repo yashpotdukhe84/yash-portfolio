@@ -11,9 +11,10 @@ const catalog=[
  {id:5,name:'Portable speaker',category:'Electronics',price:1199,icon:'▰'},{id:6,name:'Notebook set',category:'Office',price:299,icon:'▧'}
 ];
 function searchItems(items,query='',category='all'){const q=String(query).trim().toLowerCase();return items.filter(item=>(category==='all'||item.category===category)&&item.name.toLowerCase().includes(q));}
+function expenseTotal(items,category='all'){return items.filter(item=>category==='all'||item.category===category).reduce((sum,item)=>sum+Math.round((Number(item.amount)||0)*100),0)/100;}
 function cartTotal(cart,items=catalog){return Object.entries(cart).reduce((sum,[id,n])=>sum+(items.find(p=>p.id===Number(id))?.price||0)*Math.max(0,Number(n)||0),0);}
 function formatPrice(value){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value);}
-if(typeof module!=='undefined'&&module.exports)module.exports={inventory,catalog,searchItems,cartTotal};
+if(typeof module!=='undefined'&&module.exports)module.exports={inventory,catalog,searchItems,cartTotal,expenseTotal};
 if(typeof document==='undefined')return;
 try{const theme=localStorage.getItem('portfolio-theme');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;}catch{}
 const root=document.getElementById('demo-app'), title=document.getElementById('demo-title'), intro=document.getElementById('demo-intro');
@@ -37,6 +38,22 @@ function classic(){
  form.addEventListener('submit',e=>{e.preventDefault();const value=name.value.trim();if(!value)return;const qty=Number(stock.value);if(!Number.isInteger(qty)||qty<0||qty>9999)return;if(editing!==null){const item=rows.find(p=>p.id===editing);Object.assign(item,{name:value,category:category.value,stock:qty});status.textContent='Sample product updated.';}else{rows.unshift({id:nextId++,name:value,category:category.value,stock:qty});status.textContent='Sample product added.';}editing=null;form.reset();add.textContent='Add product';cancel.hidden=true;search.value='';filter.value='all';page=0;render();});
  search.addEventListener('input',()=>{page=0;render();});filter.addEventListener('change',()=>{page=0;render();});render();
 }
+function pocket(){
+ setInfo('Pocket','Try a standalone sample expense ledger: add, filter, and remove illustrative entries, explore category totals, and reset the preview. No account or real financial data is used.');
+ const seed=[{id:1,name:'Sample groceries',category:'Food',amount:850},{id:2,name:'Sample transit',category:'Travel',amount:250},{id:3,name:'Sample stationery',category:'Study',amount:400},{id:4,name:'Sample utility',category:'Other',amount:500}];
+ const categories=['Food','Travel','Study','Other'];let entries=seed.map(e=>({...e})),next=5;
+ const toolbar=el('div',undefined,'demo-toolbar'), filter=select('Filter expense category',['all',...categories]);toolbar.append(el('h2','Sample expense ledger'),filter,button('Reset sample data',()=>{entries=seed.map(e=>({...e}));next=5;filter.value='all';form.reset();status.textContent='Preview reset.';render();}));root.append(toolbar);
+ const summary=el('div',undefined,'pocket-summary');const overall=el('strong',''),visible=el('strong',''),count=el('strong','');
+ for(const [label,value] of [['Sample total',overall],['Filtered total',visible],['Sample entries',count]]){const item=el('div',undefined,'pocket-summary-item');item.append(el('span',label),value);summary.append(item);} root.append(summary);
+ const form=el('form',undefined,'demo-form'),name=field('text','Expense description','Sample expense'),category=select('Expense category',categories),amount=field('number','Amount in rupees','Sample amount');name.required=true;name.maxLength=70;amount.required=true;amount.min='0.01';amount.max='999999';amount.step='.01';const add=el('button','Add sample expense','button primary');add.type='submit';
+ for(const [label,input] of [['Description',name],['Category',category],['Amount (₹)',amount]]){const l=el('label',label);l.append(input);form.append(l);}form.append(add);root.append(form);
+ const status=el('p','','status-text');status.setAttribute('role','status');root.append(status);
+ const wrap=el('div',undefined,'demo-table-wrap'),table=el('table',undefined,'demo-table'),head=el('thead'),r=el('tr');['Description','Category','Amount','Action'].forEach(label=>r.append(el('th',label)));head.append(r);const body=el('tbody');table.append(head,body);wrap.append(table);root.append(wrap);
+ const footer=el('div',undefined,'demo-footer'),note=el('span','Sample data only; changes disappear when you leave the page.'),link=el('a','Original Pocket app ↗','text-link');link.href='https://pocket-yash-expenses.onrender.com/';link.target='_blank';link.rel='noopener noreferrer';footer.append(note,link);root.append(footer);
+ const fmt=number=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(number);
+ function render(){const filtered=entries.filter(item=>filter.value==='all'||item.category===filter.value);overall.textContent=fmt(expenseTotal(entries));visible.textContent=fmt(expenseTotal(entries,filter.value));count.textContent=String(entries.length);body.replaceChildren();for(const item of filtered){const row=el('tr');[item.name,item.category,fmt(item.amount)].forEach(value=>row.append(el('td',value)));const action=el('td');action.append(button('Remove sample',()=>{entries=entries.filter(e=>e.id!==item.id);status.textContent='Sample entry removed.';render();}));row.append(action);body.append(row);}if(!filtered.length){const row=el('tr'),cell=el('td','No sample expenses in this category.');cell.colSpan=4;row.append(cell);body.append(row);}}
+ form.addEventListener('submit',event=>{event.preventDefault();const label=name.value.trim(),value=Number(amount.value);if(!label||!Number.isFinite(value)||value<=0||value>999999)return;entries.unshift({id:next++,name:label,category:category.value,amount:value});filter.value='all';form.reset();status.textContent='Sample expense added.';render();});filter.addEventListener('change',render);render();
+}
 function safevoice(){
  setInfo('SAFEVOICE','Explore a simulated mobile safety interface. This preview uses synthetic signals only; it does not monitor audio, location, contacts, or send alerts.');
  const shell=el('div',undefined,'safe-shell'), main=el('section',undefined,'safe-console'), activity=el('section',undefined,'safe-console'), state=el('p','Status: Simulation idle'), wave=el('div',undefined,'safe-wave'), log=el('ul',undefined,'event-log');state.setAttribute('role','status');wave.setAttribute('aria-hidden','true');for(let i=0;i<13;i++)wave.append(el('i'));main.append(el('h2','Signal simulator'),el('p','No device permissions are requested. All events are fictional.'),wave,state);
@@ -54,5 +71,5 @@ function neuromart(){
  function renderProducts(){productGrid.replaceChildren();const products=searchItems(catalog,search.value,filter.value);for(const p of products){const card=el('article',undefined,'demo-item'),symbol=el('div',p.icon,'demo-product-icon');symbol.setAttribute('aria-hidden','true');card.append(symbol,el('h3',p.name),el('p',p.category),el('strong',formatPrice(p.price)),el('br'),button('Add to preview cart',()=>{cart[p.id]=Math.min(99,(cart[p.id]||0)+1);renderCart();}));productGrid.append(card);}if(!products.length)productGrid.append(el('p','No matching sample products.','demo-note'));}
  search.addEventListener('input',renderProducts);filter.addEventListener('change',renderProducts);renderProducts();renderCart();
 }
-if(project==='classic')classic();else if(project==='safevoice')safevoice();else if(project==='neuromart')neuromart();else{setInfo('Demo not found','Choose one of the project previews above.');root.append(el('p','No preview matches this URL.','demo-note'));}
+if(project==='classic')classic();else if(project==='pocket')pocket();else if(project==='safevoice')safevoice();else if(project==='neuromart')neuromart();else{setInfo('Demo not found','Choose one of the project previews above.');root.append(el('p','No preview matches this URL.','demo-note'));}
 })();
