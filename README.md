@@ -1,10 +1,8 @@
 # Yash Potdukhe — Portfolio
 
-A responsive, dependency-free portfolio for Java backend development, full-stack projects and AI & Data Science.
+A responsive, dependency-free developer portfolio for Java backend development, full-stack projects, mobile applications and AI & Data Science.
 
 ## Run locally
-
-Open `index.html` in a browser, or serve the folder:
 
 ```sh
 python -m http.server 8000
@@ -12,32 +10,52 @@ python -m http.server 8000
 
 Visit http://localhost:8000.
 
+## Selected projects
+
+| Project | Demo |
+| --- | --- |
+| Classic Business Models | [Interactive product-management preview](demos/index.html?project=classic) |
+| Pocket | [Hosted expense-tracker application](https://pocket-yash-expenses.onrender.com/) |
+| SAFEVOICE | [Interactive sample-signal preview](demos/index.html?project=safevoice) |
+| NeuroMart | [Interactive sample storefront](demos/index.html?project=neuromart) |
+
+The three previews are independent, browser-based demos with temporary sample data; they are not deployments of the original backends or mobile app. The SAFEVOICE preview does not record audio, request permissions, or send alerts. NeuroMart's preview does not implement real payments or ordering.
+
+## Portfolio assistant
+
+The assistant uses locally stored project and profile information, keyword/phrase matching, and follow-up project context to answer natural-language questions. It has no API keys, cloud LLM, network requests, or server requirements. Questions are not sent anywhere. Update the project knowledge in `assistant.js` if the portfolio changes.
+
 ## Features
 
-- Animated Signal System hero: three data routes, an orbital monogram, and pointer-responsive canvas lighting.
-- Responsive project cards, category filters, and source/demo links.
+- Animated Signal System hero with pointer-responsive canvas lighting.
+- Four project cards with category filters, source links and demos.
+- Local conversational portfolio guide with quick prompts and reset.
 - Dark and light themes with a locally remembered preference.
-- Section navigation, accessible mobile menu, keyboard support and reduced-motion handling.
-- No build tools, third-party animation library, or API keys.
+- Responsive navigation, keyboard support, and reduced-motion handling.
 
 ## Structure
 
 ```text
-index.html          Page content and portfolio projects
+index.html          Portfolio content and assistant UI
 styles.css          Responsive layout, themes, animation
-script.js           Interactions and animated system visualization
+script.js           Portfolio interactions and animated system visualization
+assistant.js        Local portfolio Q&A
+demos/index.html    Interactive project previews
+demos/demo.css      Demo styling
+demos/demo.js       Sample-data demo interactions
 assets/favicon.svg  Original YP monogram
-tests/              Static integrity checks
+tests/              Static integrity and behavioral checks
 ```
 
 ## Publish with GitHub Pages
 
-In the repository, open **Settings → Pages**. Under Build and deployment select **Deploy from a branch**, choose **main** and **/ (root)**, then save. GitHub will display the published URL once deployment completes.
-
-## Update content
-
-Edit the project cards (including their `data-categories` attributes), skills and professional links in `index.html`. Project artwork is an illustrative CSS visualization, not a screenshot. Only Pocket has a live-demo link, based on the existing public GitHub profile.
+In repository **Settings → Pages**, select **Deploy from a branch**, choose **main** and **/ (root)**, then save. GitHub displays the published URL once deployment completes.
 
 ## Checks
 
-Run `node --check script.js` and `node --test tests/*.test.cjs` from the repository root.
+```sh
+node --check script.js
+node --check assistant.js
+node --check demos/demo.js
+node --test tests/*.test.cjs
+```

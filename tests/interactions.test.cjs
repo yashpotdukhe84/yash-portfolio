@@ -26,12 +26,12 @@ function setup(saved) {
   const filterbar=element(), count=element(), year=element(), canvas=element({parentElement:element()});
   theme.querySelector=()=>symbol;
   menu.setAttribute('aria-expanded','false');
-  const links=['home','work','skills','about','connect'].map(id=>element({hash:'#'+id}));
+  const links=['home','work','skills','about','assistant','connect'].map(id=>element({hash:'#'+id}));
   const sections=links.map(link=>element({id:link.hash.slice(1)}));
   sections[0].getBoundingClientRect=()=>({top:0});
   nav.querySelectorAll=()=>links;
-  const filters=['all','backend','web','ai'].map(filter=>element({dataset:{filter}}));
-  const cards=['backend web','web ai','ai backend','backend'].map(categories=>element({dataset:{categories}}));
+  const filters=['all','backend','web','mobile'].map(filter=>element({dataset:{filter}}));
+  const cards=['backend web','backend web','mobile','backend web'].map(categories=>element({dataset:{categories}}));
   canvas.getContext=()=>null;
   const selectors={'.theme-toggle':theme,'meta[name="theme-color"]':meta,'.menu-toggle':menu,'#site-nav':nav,'.filterbar':filterbar,'.project-count':count,'#system-canvas':canvas};
   sections.forEach(section=>selectors['#'+section.id]=section);
@@ -53,11 +53,11 @@ test('theme toggles, labels update, and a saved preference is restored',()=>{
 test('project category filters update visibility, status, and pressed state',()=>{
   const ui=setup();
   ui.filters[1].trigger('click');
-  assert.deepEqual(ui.cards.map(c=>c.hidden),[false,true,false,false]);
+  assert.deepEqual(ui.cards.map(c=>c.hidden),[false,false,true,false]);
   assert.equal(ui.count.textContent,'3 projects');
   assert.equal(ui.filters[1].getAttribute('aria-pressed'),'true');
   ui.filters[3].trigger('click');
-  assert.deepEqual(ui.cards.map(c=>c.hidden),[true,false,false,true]);
+  assert.deepEqual(ui.cards.map(c=>c.hidden),[true,true,false,true]);
   ui.filters[0].trigger('click');
   assert.ok(ui.cards.every(c=>!c.hidden));
 });
